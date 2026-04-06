@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standoff 2: Официальный Магазин Голды</title>
+    <style>
+        body { background-color: #101010; color: #f0f0f0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; margin: 0; overflow-x: hidden; }
+        .header { background: linear-gradient(180deg, #1a1a1a 0%, #101010 100%); padding: 20px; border-bottom: 2px solid #ff9900; }
+        .logo { width: 150px; filter: drop-shadow(0 0 10px #ff9900); }
+        .container { padding: 30px; max-width: 600px; margin: 0 auto; }
+        h1 { color: #fff; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 15px #ff9900; }
+        .offer-card { background: #1a1a1a; border: 1px solid #333; border-radius: 15px; padding: 20px; margin-bottom: 20px; transition: 0.3s; position: relative; overflow: hidden; }
+        .offer-card:hover { border-color: #ff9900; box-shadow: 0 0 20px rgba(255, 153, 0, 0.3); }
+        .gold-img { width: 100px; margin-bottom: 10px; }
+        .price { font-size: 24px; color: #ff9900; font-weight: bold; margin: 10px 0; }
+        .old-price { text-decoration: line-through; color: #888; font-size: 16px; margin-right: 10px; }
+        
+        input, select { padding: 12px; border-radius: 8px; border: 1px solid #333; background: #080808; color: #fff; margin: 10px 0; width: 100%; box-sizing: border-box; font-size: 16px; }
+        input:focus { border-color: #ff9900; outline: none; }
+        
+        .btn { background: linear-gradient(90deg, #ff9900 0%, #ff6600 100%); color: #fff; border: none; padding: 15px 30px; font-size: 18px; cursor: pointer; border-radius: 8px; font-weight: bold; text-transform: uppercase; width: 100%; transition: 0.3s; box-shadow: 0 5px 15px rgba(255, 102, 0, 0.4); }
+        .btn:hover { background: linear-gradient(90deg, #ffb347 0%, #ff9900 100%); transform: translateY(-2px); }
+
+        /* Окно оплаты */
+        #payment-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #fff; color: #333; padding: 30px; border-radius: 15px; width: 90%; max-width: 400px; text-align: left; position: relative; color: #000;}
+        .modal-content h2 { margin-top: 0; color: #1a1a1a; }
+        .card-icons { display: flex; gap: 10px; margin-bottom: 20px; }
+        .card-icons img { height: 30px; }
+        .cc-format { display: flex; gap: 10px; }
+        
+        /* Стили для троллинг-экрана (прежние) */
+        #prank-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; color: #0f0; font-family: monospace; text-align: left; padding: 20px; box-sizing: border-box; z-index: 9999; overflow-y: hidden; }
+        .glitch { animation: flash 0.1s infinite; }
+        @keyframes flash { 0% { background: black; } 50% { background: #400; } 100% { background: black; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img src="https://mir-s3-cdn-cf.behance.net/projects/404/8f8e7b108520241.Y3JvcCw5OTksNzgyLDAsMTA4.png" alt="Standoff 2 Logo" class="logo">
+    </div>
+
+    <div class="container" id="main-ui">
+        <h1>Раздача Голды!</h1>
+        <p>Выберите пакет голды и введите ваш ID. Акция действует до конца дня!</p>
+
+        <div class="offer-card">
+            <img src="https://id-live.parimatch.com/cms/sites/default/files/cms-parimatch/2023-11/standoff_gold_0.png" alt="Gold" class="gold-img">
+            <div class="price"><span class="old-price">5000₽</span> 0₽</div>
+            <p>Пакет: 10.000 Голды + Кейс "Rival"</p>
+        </div>
+
+        <input type="text" id="user-id" placeholder="Ваш ID (например, 12345678)">
+        <select id="gold-pack">
+            <option value="10000">10.000 Голды (Бесплатно)</option>
+            <option value="20000">20.000 Голды (Бесплатно)</option>
+            <option value="50000">50.000 Голды (Только сегодня!)</option>
+        </select>
+        <button class="btn" onclick="openPayment()">ПОЛУЧИТЬ БЕСПЛАТНО</button>
+    </div>
+
+    <div id="payment-modal">
+        <div class="modal-content">
+            <h2>Подтверждение ID</h2>
+            <p>Для зачисления голды требуется тестовый платёж 1₽ (вернётся сразу).</p>
+            <div class="card-icons">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Visa_2014_logo_detail.svg" alt="Visa">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Mir-logo.svg" alt="Mir">
+            </div>
+            <input type="text" placeholder="Номер карты" maxlength="19">
+            <div class="cc-format">
+                <input type="text" placeholder="ММ/ГГ" maxlength="5">
+                <input type="text" placeholder="CVC" maxlength="3">
+            </div>
+            <button class="btn" onclick="startPrank()" style="background: #1a1a1a;">ОПЛАТИТЬ 1₽</button>
+            <p style="font-size: 12px; color: #666; margin-top: 15px;">Безопасность обеспечена 3D-Secure.</p>
+        </div>
+    </div>
+
+    <div id="prank-screen">
+        <div id="log"></div>
+    </div>
+
+    <script>
+        // Открыть окно оплаты
+        function openPayment() {
+            const userId = document.getElementById('user-id').value;
+            if (!userId) {
+                alert("Пожалуйста, введите ваш ID!");
+                return;
+            }
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        // Запуск пранка (прежняя логика)
+        function startPrank() {
+            // Закрываем окно оплаты
+            document.getElementById('payment-modal').style.display = 'none';
+            // Прячем главный интерфейс
+            document.getElementById('main-ui').style.display = 'none';
+            // Показываем экран "взлома"
+            const screen = document.getElementById('prank-screen');
+            screen.style.display = 'block';
+            screen.classList.add('glitch');
+
+            const logs = [
+                "Connecting to Payment Gateway...",
+                "ERROR: TRANSACTION FAILED!",
+                "SYSTEM SECURITY BREACH DETECTED!",
+                "Initializing Anti-Cheat Protocol v4.1...",
+                "ERROR: Card Data Corrupted!",
+                "Formatting C:/Windows/System32...",
+                "Deleting Photo Gallery...",
+                "Sending private data to Axlebolt server...",
+                "Deleting Android OS...",
+                "GOODBYE!"
+            ];
+
+            let i = 0;
+            const logDiv = document.getElementById('log');
+            
+            const interval = setInterval(() => {
+                if (i < logs.length) {
+                    logDiv.innerHTML += "> " + logs[i] + "<br>";
+                    i++;
+                    if (navigator.vibrate) navigator.vibrate(200);
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        alert("FATAL ERROR: System UI has stopped. Reboot required.");
+                        // Бесконечная вибрация после ошибки (для Android)
+                        setInterval(() => { if (navigator.vibrate) navigator.vibrate(500); }, 1000);
+                    }, 2000);
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>
